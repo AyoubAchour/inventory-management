@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Inventory Management</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body {
+      padding: 1rem;
+      background: var(--pico-background-color);
+    }
+    
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    nav {
+      margin-bottom: 2rem;
+    }
+    
+    nav ul {
+      display: flex;
+      gap: 1rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+    
+    nav ul li {
+      margin: 0;
+    }
+    
+    .user-card {
+      background: var(--pico-card-background-color);
+      padding: 1.5rem;
+      border-radius: var(--pico-border-radius);
+      margin-bottom: 2rem;
+      border: 1px solid var(--pico-muted-border-color);
+    }
+    
+    .user-card p {
+      margin: 0.5rem 0;
+    }
+    
+    .user-card strong {
+      color: var(--pico-primary);
+    }
+    
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .quick-link {
+      background: var(--pico-card-background-color);
+      padding: 2rem;
+      border-radius: var(--pico-border-radius);
+      border: 1px solid var(--pico-muted-border-color);
+      text-decoration: none;
+      color: var(--pico-color);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    
+    .quick-link:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      border-color: var(--pico-primary);
+    }
+    
+    .quick-link .icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    
+    .quick-link h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.25rem;
+    }
+    
+    .quick-link p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--pico-muted-color);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <hgroup>
+      <h1>Dashboard</h1>
+      <p>Welcome to your inventory management dashboard</p>
+    </hgroup>
+    
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/inventory">Inventory</a></li>
+        <li><a href="/inventory/tx">Transactions</a></li>
+        <li><a href="/logout" role="button" class="secondary outline">Logout</a></li>
+      </ul>
+    </nav>
+
+    <article class="user-card">
+      <p>👤 <strong>User:</strong> <span th:text="${username}">user</span></p>
+      <p>🔑 <strong>Roles:</strong> <span th:text="${authorities}">ROLE_...</span></p>
+    </article>
+
+    <h2>Quick Access</h2>
+    <div class="quick-links">
+      <a href="/inventory" class="quick-link">
+        <span class="icon">📦</span>
+        <h3>Inventory</h3>
+        <p>Manage stock levels and operations</p>
+      </a>
+      
+      <a href="/inventory/tx" class="quick-link">
+        <span class="icon">📊</span>
+        <h3>Transactions</h3>
+        <p>View transaction history</p>
+      </a>
+      
+      <a href="/inventory/export.csv" class="quick-link">
+        <span class="icon">📥</span>
+        <h3>Export Data</h3>
+        <p>Download inventory reports</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

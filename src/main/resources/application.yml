@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: inventory-management
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: warn

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --spacing: 1rem;
+    }
+    
+    body { 
+      padding: var(--spacing);
+      background: var(--pico-background-color);
+    }
+    
+    main { 
+      max-width: 1400px; 
+      margin: 0 auto;
+    }
+    
+    nav {
+      margin-bottom: calc(var(--spacing) * 2);
+    }
+    
+    nav ul {
+      display: flex;
+      gap: var(--spacing);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+    
+    nav ul li {
+      margin: 0;
+    }
+    
+    .actions {
+      display: flex;
+      gap: calc(var(--spacing) / 2);
+      margin-bottom: calc(var(--spacing) * 2);
+      flex-wrap: wrap;
+    }
+    
+    .actions a {
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+    }
+    
+    .alert {
+      padding: 1rem;
+      border-radius: var(--pico-border-radius);
+      margin-bottom: var(--spacing);
+    }
+    
+    .alert-success {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid var(--success);
+    }
+    
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid var(--danger);
+    }
+    
+    h2 {
+      margin-top: calc(var(--spacing) * 3);
+      margin-bottom: var(--spacing);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    table {
+      margin-bottom: calc(var(--spacing) * 2);
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .form-section {
+      background: var(--pico-card-background-color);
+      padding: calc(var(--spacing) * 1.5);
+      border-radius: var(--pico-border-radius);
+      margin-bottom: calc(var(--spacing) * 2);
+      border: 1px solid var(--pico-muted-border-color);
+    }
+    
+    .form-section h3 {
+      margin-top: 0;
+      margin-bottom: var(--spacing);
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing);
+      align-items: end;
+    }
+    
+    .form-grid label {
+      margin-bottom: 0;
+    }
+    
+    button[type="submit"] {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    
+    button[type="submit"]:hover {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: calc(var(--spacing) * 2);
+      color: var(--pico-muted-color);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <hgroup>
+      <h1>Inventory Management</h1>
+      <p>Manage stock levels, track lots, and monitor inventory across locations</p>
+    </hgroup>
+    
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/app">Dashboard</a></li>
+        <li><a href="/inventory/tx">Transactions</a></li>
+        <li><a href="/logout" role="button" class="secondary outline">Logout</a></li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a href="/inventory/tx" role="button" class="outline">📊 Transaction History</a>
+      <a href="/inventory/export.csv" role="button" class="outline">📥 Export CSV</a>
+      <a href="/inventory/export.pdf" role="button" class="outline">📄 Export PDF</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${param.ok}">
+      <strong>✓ Success:</strong> <span th:text="${param.ok}">Operation completed</span>
+    </div>
+    <div class="alert alert-error" th:if="${param.error}">
+      <strong>✗ Error:</strong> <span th:text="${param.error}">Something went wrong</span>
+    </div>
+
+  <h2>Product Totals</h2>
+  <figure>
+    <table role="grid">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product Name</th>
+          <th>Total On Hand</th>
+          <th>Reorder Point</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${summaries}">
+          <td th:text="${s.sku}">SKU-001</td>
+          <td th:text="${s.name}">Widget A</td>
+          <td th:text="${s.totalOnHand}">0</td>
+          <td th:text="${s.reorderPoint}">10</td>
+          <td>
+            <span th:if="${s.lowStock}" class="badge badge-danger">⚠️ Low Stock</span>
+            <span th:unless="${s.lowStock}" class="badge badge-success">✓ In Stock</span>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(summaries)}">
+          <td colspan="5" class="empty-state">No products configured yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </figure>
+
+  <h2>Inventory Balances by Location & Lot</h2>
+  <figure>
+    <table role="grid">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product Name</th>
+          <th>Location</th>
+          <th>Lot Number</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="b : ${balances}">
+          <td th:text="${b.sku}">P100</td>
+          <td th:text="${b.name}">Widget</td>
+          <td th:text="${b.locationCode}">A1</td>
+          <td th:text="${b.lotNo}">L1</td>
+          <td th:text="${b.onHand}">0</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(balances)}">
+          <td colspan="5" class="empty-state">No inventory balances recorded yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </figure>
+
+  <div class="form-section">
+    <h3>📥 Receive Inventory</h3>
+    <form method="post" action="/inventory/receive">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div class="form-grid">
+        <label>
+          SKU
+          <input name="sku" required placeholder="e.g., WIDGET-001">
+        </label>
+        <label>
+          Location
+          <input name="location" required placeholder="e.g., A1">
+        </label>
+        <label>
+          Lot Number
+          <input name="lot" required placeholder="e.g., LOT-2024-01">
+        </label>
+        <label>
+          Quantity
+          <input name="qty" type="number" min="1" value="1" required>
+        </label>
+        <button type="submit">Receive</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="form-section">
+    <h3>📤 Ship Inventory (FIFO)</h3>
+    <form method="post" action="/inventory/ship">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div class="form-grid">
+        <label>
+          SKU
+          <input name="sku" required placeholder="e.g., WIDGET-001">
+        </label>
+        <label>
+          Location
+          <input name="location" required placeholder="e.g., A1">
+        </label>
+        <label>
+          Quantity
+          <input name="qty" type="number" min="1" value="1" required>
+        </label>
+        <button type="submit">Ship</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="form-section">
+    <h3>🔧 Adjust Inventory</h3>
+    <form method="post" action="/inventory/adjust">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <div class="form-grid">
+        <label>
+          SKU
+          <input name="sku" required placeholder="e.g., WIDGET-001">
+        </label>
+        <label>
+          Location
+          <input name="location" required placeholder="e.g., A1">
+        </label>
+        <label>
+          Lot Number
+          <input name="lot" required placeholder="e.g., LOT-2024-01">
+        </label>
+        <label>
+          Delta
+          <input name="delta" type="number" value="0" required placeholder="+10 or -5">
+        </label>
+        <button type="submit">Adjust</button>
+      </div>
+    </form>
+  </div>
+  </main>
+</body>
+</html>

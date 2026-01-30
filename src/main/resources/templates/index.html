@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    
+    .hero {
+      max-width: 800px;
+      text-align: center;
+    }
+    
+    .hero hgroup {
+      margin-bottom: 3rem;
+    }
+    
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .hero p {
+      font-size: 1.125rem;
+      color: var(--pico-muted-color);
+    }
+    
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .feature-card {
+      background: var(--pico-card-background-color);
+      padding: 2rem;
+      border-radius: var(--pico-border-radius);
+      border: 1px solid var(--pico-muted-border-color);
+      text-decoration: none;
+      color: var(--pico-color);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      border-color: var(--pico-primary);
+    }
+    
+    .feature-card .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    
+    .feature-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--pico-muted-color);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <hgroup>
+      <h1>📦 Inventory Management</h1>
+      <p>Modern warehouse inventory tracking with FIFO, lot control, and comprehensive reporting</p>
+    </hgroup>
+    
+    <div class="card-grid">
+      <a href="/inventory" class="feature-card">
+        <span class="icon">📊</span>
+        <h2>Inventory</h2>
+        <p>Manage stock levels, receive, ship, and adjust inventory</p>
+      </a>
+      
+      <a href="/inventory/tx" class="feature-card">
+        <span class="icon">📈</span>
+        <h2>Transactions</h2>
+        <p>View and export all inventory transaction history</p>
+      </a>
+      
+      <a href="/app" class="feature-card">
+        <span class="icon">🔐</span>
+        <h2>Dashboard</h2>
+        <p>Access your personalized dashboard</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

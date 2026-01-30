@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction History</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --spacing: 1rem;
+    }
+    
+    body { 
+      padding: var(--spacing);
+      background: var(--pico-background-color);
+    }
+    
+    main { 
+      max-width: 1400px; 
+      margin: 0 auto;
+    }
+    
+    nav {
+      margin-bottom: calc(var(--spacing) * 2);
+    }
+    
+    nav ul {
+      display: flex;
+      gap: var(--spacing);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-wrap: wrap;
+    }
+    
+    nav ul li {
+      margin: 0;
+    }
+    
+    .filter-section {
+      background: var(--pico-card-background-color);
+      padding: calc(var(--spacing) * 1.5);
+      border-radius: var(--pico-border-radius);
+      margin-bottom: calc(var(--spacing) * 2);
+      border: 1px solid var(--pico-muted-border-color);
+    }
+    
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--spacing);
+      align-items: end;
+    }
+    
+    .filter-grid label {
+      margin-bottom: 0;
+    }
+    
+    .filter-actions {
+      display: flex;
+      gap: calc(var(--spacing) / 2);
+      margin-top: var(--spacing);
+      flex-wrap: wrap;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: calc(var(--spacing) * 2);
+      color: var(--pico-muted-color);
+      font-style: italic;
+    }
+    
+    button[type="submit"] {
+      background: var(--success);
+      border-color: var(--success);
+    }
+    
+    button[type="submit"]:hover {
+      background: #059669;
+      border-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <hgroup>
+      <h1>Transaction History</h1>
+      <p>View and filter all inventory transactions across your warehouse</p>
+    </hgroup>
+    
+    <nav>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/inventory">Inventory</a></li>
+        <li><a href="/app">Dashboard</a></li>
+        <li><a href="/logout" role="button" class="secondary outline">Logout</a></li>
+      </ul>
+    </nav>
+
+    <div class="filter-section">
+      <h3>Filters</h3>
+      <form method="get" action="/inventory/tx">
+        <div class="filter-grid">
+          <label>
+            Transaction Type
+            <select name="type">
+              <option value="" th:selected="${#strings.isEmpty(type)}">All Types</option>
+              <option th:value="RECEIPT" th:selected="${type} == 'RECEIPT'">Receipt</option>
+              <option th:value="SHIPMENT" th:selected="${type} == 'SHIPMENT'">Shipment</option>
+              <option th:value="ADJUSTMENT" th:selected="${type} == 'ADJUSTMENT'">Adjustment</option>
+            </select>
+          </label>
+          <label>
+            SKU
+            <input type="text" name="sku" th:value="${sku}" placeholder="Filter by SKU">
+          </label>
+          <label>
+            Location
+            <input type="text" name="location" th:value="${location}" placeholder="Filter by location">
+          </label>
+          <label>
+            From Date
+            <input type="date" name="from" th:value="${from}">
+          </label>
+          <label>
+            To Date
+            <input type="date" name="to" th:value="${to}">
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button type="submit">Apply Filters</button>
+          <a role="button" class="outline" th:href="|/inventory/tx/export.csv?type=${type}&sku=${sku}&location=${location}&from=${from}&to=${to}|">📥 Export CSV</a>
+        </div>
+      </form>
+    </div>
+
+  <figure>
+    <table role="grid">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Type</th>
+          <th>SKU</th>
+          <th>Product Name</th>
+          <th>Location</th>
+          <th>Lot Number</th>
+          <th>Quantity</th>
+          <th>User</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${rows}">
+          <td th:text="${r.createdAt}">2026-01-29T12:00:00Z</td>
+          <td>
+            <span th:if="${r.type == 'RECEIPT'}" class="badge badge-success">📥 Receipt</span>
+            <span th:if="${r.type == 'SHIPMENT'}" class="badge badge-danger">📤 Shipment</span>
+            <span th:if="${r.type == 'ADJUSTMENT'}" class="badge badge-warning">🔧 Adjustment</span>
+          </td>
+          <td th:text="${r.sku}">SKU-001</td>
+          <td th:text="${r.name}">Widget A</td>
+          <td th:text="${r.location}">A1</td>
+          <td th:text="${r.lot}">L1</td>
+          <td th:text="${r.qty}">10</td>
+          <td th:text="${r.actor}">admin</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+          <td colspan="8" class="empty-state">No transactions match the selected filters.</td>
+        </tr>
+      </tbody>
+    </table>
+  </figure>
+  </main>
+</body>
+</html>
